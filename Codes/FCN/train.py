@@ -1,9 +1,3 @@
-"""Train FCN-8s on the KITTI Road dataset.
-
-Example (run from this folder):
-    python train.py --epochs 25 --batch-size 4 --lr 3e-4
-"""
-
 import argparse
 import csv
 import json
@@ -124,7 +118,6 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     img_size = tuple(args.img_size)
 
-    # Two dataset instances so augmentation is applied only to the training split.
     base_set = KITTIRoadDataset(args.data_root, "training", img_size, augment=False)
     train_set = KITTIRoadDataset(args.data_root, "training", img_size, augment=True)
 
@@ -137,7 +130,6 @@ def main():
     train_subset = Subset(train_set, train_indices)
     val_subset = Subset(base_set, val_indices)
 
-    # Keep the exact split so the baseline and other models can reuse it.
     with open(out_dir / "split.json", "w") as f:
         json.dump(
             {
