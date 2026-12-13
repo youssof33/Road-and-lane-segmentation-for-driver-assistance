@@ -29,6 +29,32 @@
         "--img-size", "256", "768",
         "--lr", "1e-3"
       ]
+    },
+    {
+      "name": "Predict FCN (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Codes/FCN/predict.py",
+      "cwd": "${workspaceFolder}/Codes/FCN",
+      "console": "integratedTerminal",
+      "args": [
+        "--checkpoint", "runs/fcn8s/best_model.pth",
+        "--input", "../../datasets/KITTI/data_road/testing/image_2",
+        "--output", "predictions/fcn_test"
+      ]
+    },
+    {
+      "name": "Predict U-Net (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Codes/U-Net/predict.py",
+      "cwd": "${workspaceFolder}/Codes/U-Net",
+      "console": "integratedTerminal",
+      "args": [
+        "--checkpoint", "runs/unet/best_model.pth",
+        "--input", "../../datasets/KITTI/data_road/testing/image_2",
+        "--output", "predictions/unet_test"
+      ]
     }
   ]
 }

@@ -24,8 +24,20 @@ IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp"}
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=str, required=True)
-    parser.add_argument("--input", type=str, required=True, help="Image file or folder.")
+    parser.add_argument(
+        "--checkpoint",
+        type=str,
+        default=str(Path(__file__).resolve().parent / "runs" / "unet" / "best_model.pth"),
+    )
+    parser.add_argument(
+        "--input",
+        type=str,
+        default=str(
+            Path(__file__).resolve().parents[2]
+            / "datasets" / "KITTI" / "data_road" / "testing" / "image_2"
+        ),
+        help="Image file or folder.",
+    )
     parser.add_argument(
         "--output",
         type=str,
