@@ -16,8 +16,14 @@ class FCN8s(nn.Module):
 
     def __init__(self, num_classes=2, pretrained_backbone=False):
         super().__init__()
-        weights = VGG16_Weights.IMAGENET1K_V1 if pretrained_backbone else None
-        features = vgg16(weights=weights).features
+        try:
+            weights = VGG16_Weights.IMAGENET1K_V1 if pretrained_backbone else None
+            features = vgg16(weights=weights).features
+        except Exception as exc:  # no internet / download failure
+            if not pretrained_backbone:
+                raise
+            print(f"[FCN] Could not load ImageNet weights ({exc}). Training from scratch.")
+            features = vgg16(weights=None).features
 
         # VGG16 features: pool3 ends at index 16, pool4 at 23, pool5 at 30.
         self.pool3 = features[:17]    # 256 channels, stride 8

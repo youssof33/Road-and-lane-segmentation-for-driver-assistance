@@ -40,10 +40,18 @@ pip install -r requirements.txt
 
 ## Train
 
+### In VS Code (recommended)
+
+Open the **Run and Debug** panel (`Ctrl+Shift+D`), choose **Train U-Net (road)**,
+then press `F5` (debug) or `Ctrl+F5` (no debugger). The config is in
+`.vscode/launch.json` and uses the settings below.
+
+### From a terminal
+
 Run from this folder:
 
 ```bash
-python train.py --epochs 20 --batch-size 4 --lr 1e-3
+python train.py --epochs 25 --batch-size 4 --lr 1e-3
 ```
 
 Useful options:
@@ -51,6 +59,10 @@ Useful options:
 - `--img-size 256 768` — training resolution (height width). Must be divisible by 16.
 - `--val-fraction 0.15` — fraction of the training set used for validation.
 - `--out-dir runs/unet` — where `best_model.pth` and `last_model.pth` are saved.
+
+Each run also writes `history.csv` (one row per epoch) and `split.json` (the
+exact train/val indices) so every model and the baseline evaluate on the same
+images.
 
 ## Predict
 

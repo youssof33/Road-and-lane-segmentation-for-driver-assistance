@@ -1,10 +1,12 @@
 """Train FCN-8s on the KITTI Road dataset.
 
 Example (run from this folder):
-    python train.py --epochs 20 --batch-size 4 --lr 1e-3
+    python train.py --epochs 25 --batch-size 4 --lr 3e-4
 """
 
 import argparse
+import csv
+import json
 import random
 import time
 from pathlib import Path
@@ -28,9 +30,9 @@ def parse_args():
         default=str(DEFAULT_DATA_ROOT),
         help="Path to the KITTI data_road folder (contains training/ and testing/).",
     )
-    parser.add_argument("--epochs", type=int, default=20)
+    parser.add_argument("--epochs", type=int, default=25)
     parser.add_argument("--batch-size", type=int, default=4)
-    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--lr", type=float, default=3e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument(
         "--img-size",
@@ -49,8 +51,10 @@ def parse_args():
     )
     parser.add_argument(
         "--pretrained-backbone",
-        action="store_true",
-        help="Start from ImageNet VGG16 weights (downloads ~500 MB).",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Start from ImageNet VGG16 weights (downloads ~500 MB). "
+        "Use --no-pretrained-backbone to train from scratch.",
     )
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
@@ -133,6 +137,19 @@ def main():
     train_subset = Subset(train_set, train_indices)
     val_subset = Subset(base_set, val_indices)
 
+    # Keep the exact split so the baseline and other models can reuse it.
+    with open(out_dir / "split.json", "w") as f:
+        json.dump(
+            {
+                "seed": args.seed,
+                "train_indices": train_indices,
+                "val_indices": val_indices,
+                "val_images": [base_set.images[i] for i in val_indices],
+            },
+            f,
+            indent=2,
+        )
+
     train_loader = DataLoader(
         train_subset,
         batch_size=args.batch_size,
@@ -161,11 +178,18 @@ def main():
     print(f"Train images: {len(train_subset)} | Val images: {len(val_subset)}")
     print(f"Image size: {img_size[0]}x{img_size[1]}")
 
+    history_path = out_dir / "history.csv"
+    with open(history_path, "w", newline="") as f:
+        csv.writer(f).writerow(
+            ["epoch", "train_loss", "val_loss", "val_acc", "val_miou", "seconds"]
+        )
+
     best_miou = -1.0
     for epoch in range(1, args.epochs + 1):
         start = time.time()
         train_loss = train_one_epoch(model, train_loader, criterion, optimizer, device)
         val_loss, val_acc, val_miou = evaluate(model, val_loader, criterion, device)
+        elapsed = time.time() - start
 
         print(
             f"Epoch {epoch:02d}/{args.epochs} | "
@@ -173,8 +197,13 @@ def main():
             f"val loss {val_loss:.4f} | "
             f"val acc {val_acc * 100:.2f}% | "
             f"val mIoU {val_miou * 100:.2f}% | "
-            f"{time.time() - start:.1f}s"
+            f"{elapsed:.1f}s"
         )
+        with open(history_path, "a", newline="") as f:
+            csv.writer(f).writerow(
+                [epoch, f"{train_loss:.6f}", f"{val_loss:.6f}",
+                 f"{val_acc:.6f}", f"{val_miou:.6f}", f"{elapsed:.1f}"]
+            )
 
         checkpoint = {
             "model": model.state_dict(),

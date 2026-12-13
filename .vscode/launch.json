@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Train FCN (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Codes/FCN/train.py",
+      "cwd": "${workspaceFolder}/Codes/FCN",
+      "console": "integratedTerminal",
+      "args": [
+        "--epochs", "25",
+        "--batch-size", "4",
+        "--img-size", "256", "768",
+        "--lr", "3e-4",
+        "--pretrained-backbone"
+      ]
+    },
+    {
+      "name": "Train U-Net (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Codes/U-Net/train.py",
+      "cwd": "${workspaceFolder}/Codes/U-Net",
+      "console": "integratedTerminal",
+      "args": [
+        "--epochs", "25",
+        "--batch-size", "4",
+        "--img-size", "256", "768",
+        "--lr", "1e-3"
+      ]
+    }
+  ]
+}
