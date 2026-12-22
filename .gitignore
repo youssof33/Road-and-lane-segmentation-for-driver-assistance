@@ -1,3 +1,8 @@
 datasets/
 DATASETS.md
 predictions/
+model/runs/
+old/
+explain/
+__pycache__/
+*.pyc
