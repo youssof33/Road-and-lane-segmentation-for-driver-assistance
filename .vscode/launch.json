@@ -5,8 +5,8 @@
       "name": "Train FCN (road)",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/Codes/FCN/train.py",
-      "cwd": "${workspaceFolder}/Codes/FCN",
+      "program": "${workspaceFolder}/Road segmentation model/FCN/train.py",
+      "cwd": "${workspaceFolder}/Road segmentation model/FCN",
       "console": "integratedTerminal",
       "args": [
         "--epochs", "25",
@@ -20,8 +20,8 @@
       "name": "Train U-Net (road)",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/Codes/U-Net/train.py",
-      "cwd": "${workspaceFolder}/Codes/U-Net",
+      "program": "${workspaceFolder}/Road segmentation model/U-Net/train.py",
+      "cwd": "${workspaceFolder}/Road segmentation model/U-Net",
       "console": "integratedTerminal",
       "args": [
         "--epochs", "25",
@@ -34,8 +34,8 @@
       "name": "Predict FCN (road)",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/Codes/FCN/predict.py",
-      "cwd": "${workspaceFolder}/Codes/FCN",
+      "program": "${workspaceFolder}/Road segmentation model/FCN/predict.py",
+      "cwd": "${workspaceFolder}/Road segmentation model/FCN",
       "console": "integratedTerminal",
       "args": [
         "--checkpoint", "runs/fcn8s/best_model.pth",
@@ -47,14 +47,61 @@
       "name": "Predict U-Net (road)",
       "type": "debugpy",
       "request": "launch",
-      "program": "${workspaceFolder}/Codes/U-Net/predict.py",
-      "cwd": "${workspaceFolder}/Codes/U-Net",
+      "program": "${workspaceFolder}/Road segmentation model/U-Net/predict.py",
+      "cwd": "${workspaceFolder}/Road segmentation model/U-Net",
       "console": "integratedTerminal",
       "args": [
         "--checkpoint", "runs/unet/best_model.pth",
         "--input", "../../datasets/KITTI/data_road/testing/image_2",
         "--output", "predictions/unet_test"
       ]
+    },
+    {
+      "name": "Train FCN (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Lane segmentation model/FCN/train.py",
+      "cwd": "${workspaceFolder}/Lane segmentation model/FCN",
+      "console": "integratedTerminal",
+      "args": [
+        "--epochs", "25",
+        "--batch-size", "4",
+        "--img-size", "256", "768",
+        "--lr", "3e-4",
+        "--pretrained-backbone"
+      ]
+    },
+    {
+      "name": "Train U-Net (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Lane segmentation model/U-Net/train.py",
+      "cwd": "${workspaceFolder}/Lane segmentation model/U-Net",
+      "console": "integratedTerminal",
+      "args": [
+        "--epochs", "25",
+        "--batch-size", "4",
+        "--img-size", "256", "768",
+        "--lr", "1e-3"
+      ]
+    },
+    {
+      "name": "Predict FCN (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Lane segmentation model/FCN/predict.py",
+      "cwd": "${workspaceFolder}/Lane segmentation model/FCN",
+      "console": "integratedTerminal",
+      "args": []
+    },
+    {
+      "name": "Predict U-Net (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/Lane segmentation model/U-Net/predict.py",
+      "cwd": "${workspaceFolder}/Lane segmentation model/U-Net",
+      "console": "integratedTerminal",
+      "args": []
     }
   ]
 }
