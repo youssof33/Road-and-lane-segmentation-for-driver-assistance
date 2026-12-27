@@ -1,0 +1,91 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "FCN full (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/road/fcn/full_model.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "FCN fine-tune (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/road/fcn/finetune.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "U-Net full (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/road/unet/full_model.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "U-Net fine-tune (road)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/road/unet/finetune.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "FCN full (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/lane/fcn/full_model.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "FCN fine-tune (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/lane/fcn/finetune.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "U-Net full (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/lane/unet/full_model.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "U-Net fine-tune (lane)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/lane/unet/finetune.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Evaluate checkpoint",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/evaluate.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": ["--checkpoint", "model/runs/road_fcn_finetune/best_model.keras"]
+    },
+    {
+      "name": "Predict folder (road FCN fine-tune)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/model/predict.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "--checkpoint", "model/runs/road_fcn_finetune/best_model.keras",
+        "--input", "datasets/KITTI/data_road/testing/image_2",
+        "--output", "model/predictions/road_fcn_finetune"
+      ]
+    }
+  ]
+}
