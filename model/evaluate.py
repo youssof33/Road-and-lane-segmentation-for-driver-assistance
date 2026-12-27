@@ -10,15 +10,13 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
-
 MODEL_ROOT = Path(__file__).resolve().parent
 if str(MODEL_ROOT) not in sys.path:
     sys.path.insert(0, str(MODEL_ROOT))
 
 from shared.checkpoint import load_checkpoint  # noqa: E402
 from shared.data import load_data  # noqa: E402
-from shared.engine import preprocess_images  # noqa: E402
+from shared.engine import preprocess_images, probabilities_to_prediction  # noqa: E402
 from shared.metrics import compute_metrics  # noqa: E402
 
 
@@ -41,7 +39,7 @@ def main():
 
     X = preprocess_images(X, config["model_name"], config["pretrained"])
     probabilities = model.predict(X, batch_size=2, verbose=0)
-    predictions = np.argmax(probabilities, axis=-1)
+    predictions = probabilities_to_prediction(probabilities, config["task"])
     metrics = compute_metrics(Y, predictions, W)
 
     result = {

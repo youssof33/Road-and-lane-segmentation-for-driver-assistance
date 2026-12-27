@@ -14,11 +14,12 @@ from .data import IMG_HEIGHT, IMG_WIDTH, load_data
 from .metrics import compute_metrics
 
 RUNS_DIR = Path(__file__).resolve().parents[1] / "runs"
-EPOCHS = 30
+EPOCHS = 50
 BATCH_SIZE = 2
 LEARNING_RATE = 1e-4
 PATIENCE = 4
-LANE_FG_WEIGHT = 20.0
+LANE_FG_WEIGHT = 10.0
+LANE_THRESHOLD = 0.7
 
 
 def set_seed(seed=42):
@@ -33,6 +34,21 @@ def make_sample_weights(Y, W, task):
     if task == "lane":
         return W * np.where(Y == 1, LANE_FG_WEIGHT, 1.0).astype(np.float32)
     return W.astype(np.float32)
+
+
+def resolve_threshold(task, threshold=None):
+    """Use the saved threshold, or the lane default when none is given."""
+    if threshold is not None:
+        return threshold
+    return LANE_THRESHOLD if task == "lane" else 0.5
+
+
+def probabilities_to_prediction(probabilities, task, threshold=None):
+    """Turn model probabilities into foreground masks using a threshold."""
+    threshold = resolve_threshold(task, threshold)
+    if threshold == 0.5:
+        return np.argmax(probabilities, axis=-1)
+    return (probabilities[..., 1] >= threshold).astype(np.int32)
 
 
 def preprocess_images(images, model_name, pretrained):
@@ -112,7 +128,7 @@ def train_model(model, task, model_name, pretrained):
 
     # 8. Predict validation images and compute metrics.
     probabilities = model.predict(X_val, batch_size=BATCH_SIZE, verbose=0)
-    predictions = np.argmax(probabilities, axis=-1)
+    predictions = probabilities_to_prediction(probabilities, task)
     metrics = compute_metrics(Y_val, predictions, W_val)
 
     # 9. Save the model and result files.

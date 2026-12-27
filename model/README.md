@@ -98,11 +98,12 @@ python model/lane/unet/finetune.py
 
 Training settings live at the top of `shared/engine.py`:
 
-- epochs: 30
+- epochs: 50
 - batch size: 2
 - optimizer: Adam, learning rate `1e-4`
 - loss: sparse categorical cross-entropy with valid-mask sample weights
-  (lane foreground weight: 20)
+  (lane foreground weight: 10)
+- prediction threshold: `0.7` for lane, `0.5` for road
 - early stopping: patience 4 on `val_loss`
 - `ReduceLROnPlateau`: factor 0.5, patience 2 on `val_loss`
 

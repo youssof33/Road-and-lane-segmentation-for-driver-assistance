@@ -23,7 +23,7 @@ if str(NEW_ROOT) not in sys.path:
 
 from shared.checkpoint import load_checkpoint  # noqa: E402
 from shared.data import IMG_HEIGHT, IMG_WIDTH  # noqa: E402
-from shared.engine import preprocess_images  # noqa: E402
+from shared.engine import preprocess_images, resolve_threshold  # noqa: E402
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
 VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
@@ -41,7 +41,10 @@ def parse_args():
     parser.add_argument("--input", type=Path, required=True, help="Image, folder or video.")
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument(
-        "--threshold", type=float, default=0.5, help="Foreground probability threshold."
+        "--threshold",
+        type=float,
+        default=None,
+        help="Foreground probability threshold (default: 0.7 for lane, 0.5 for road).",
     )
     parser.add_argument("--alpha", type=float, default=0.45, help="Overlay opacity.")
     return parser.parse_args()
@@ -138,10 +141,15 @@ def main():
     model_name = meta.get("model_name")
     pretrained = bool(meta.get("pretrained", False))
     img_size = tuple(meta.get("img_size", [IMG_HEIGHT, IMG_WIDTH]))
+    args.threshold = resolve_threshold(task, args.threshold)
+
+    if not 0.0 <= args.threshold <= 1.0:
+        raise ValueError("--threshold must be between 0 and 1.")
 
     print(f"Checkpoint: {args.checkpoint}")
     print(f"Task: {task} | Model: {model_name} | Pretrained: {pretrained}")
     print(f"Image size: {img_size[0]}x{img_size[1]}")
+    print(f"Threshold: {args.threshold}")
 
     suffix = args.input.suffix.lower()
     if args.input.is_file() and suffix in VIDEO_EXTENSIONS:

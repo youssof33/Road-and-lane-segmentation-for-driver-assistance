@@ -3,3 +3,4 @@ DATASETS.md
 predictions/
 __pycache__/
 *.pyc
+model/runs/
