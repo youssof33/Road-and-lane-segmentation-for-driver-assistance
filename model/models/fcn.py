@@ -20,6 +20,13 @@ def _conv_block(x, filters):
     return x
 
 
+def _decoder_block(x, filters):
+    """Normalize frozen VGG16 features, then apply a 3x3 convolution."""
+    x = layers.BatchNormalization(momentum=0.9)(x)
+    x = layers.Conv2D(filters, 3, padding="same", activation="relu")(x)
+    return x
+
+
 def build_full_fcn(num_classes=2, input_shape=(256, 768, 3)):
     """Small custom FCN-8 style network trained from scratch."""
     # Encoder: five convolution + pooling stages.
@@ -67,6 +74,11 @@ def build_pretrained_fcn(num_classes=2, input_shape=(256, 768, 3)):
     p3 = encoder.get_layer("block3_pool").output
     p4 = encoder.get_layer("block4_pool").output
     p5 = encoder.get_layer("block5_pool").output
+
+    # Normalize and project the frozen encoder features before scoring them.
+    p3 = _decoder_block(p3, 64)
+    p4 = _decoder_block(p4, 64)
+    p5 = _decoder_block(p5, 128)
 
     # New FCN decoder trained on top of the frozen encoder.
     score5 = layers.Conv2D(num_classes, 1, padding="same")(p5)
