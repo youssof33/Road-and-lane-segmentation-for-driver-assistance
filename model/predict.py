@@ -44,7 +44,7 @@ def parse_args():
         "--threshold",
         type=float,
         default=None,
-        help="Foreground probability threshold (default: 0.7 for lane, 0.5 for road).",
+        help="Foreground probability threshold (default: 0.8 for lane, 0.45 for road).",
     )
     parser.add_argument("--alpha", type=float, default=0.45, help="Overlay opacity.")
     return parser.parse_args()

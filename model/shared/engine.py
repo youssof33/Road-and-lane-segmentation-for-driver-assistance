@@ -15,11 +15,13 @@ from .metrics import compute_metrics
 
 RUNS_DIR = Path(__file__).resolve().parents[1] / "runs"
 EPOCHS = 50
+LANE_FCN_FINETUNE_EPOCHS = 80
 BATCH_SIZE = 2
 LEARNING_RATE = 1e-4
 PATIENCE = 4
-LANE_FG_WEIGHT = 10.0
-LANE_THRESHOLD = 0.7
+LANE_FG_WEIGHT = 5.0
+LANE_THRESHOLD = 0.8
+ROAD_THRESHOLD = 0.45
 
 
 def set_seed(seed=42):
@@ -36,11 +38,18 @@ def make_sample_weights(Y, W, task):
     return W.astype(np.float32)
 
 
+def get_epochs(task, model_name, pretrained):
+    """Use extra epochs for the lane FCN fine-tune run."""
+    if task == "lane" and model_name == "fcn" and pretrained:
+        return LANE_FCN_FINETUNE_EPOCHS
+    return EPOCHS
+
+
 def resolve_threshold(task, threshold=None):
-    """Use the saved threshold, or the lane default when none is given."""
+    """Use the given threshold, or the task default when none is given."""
     if threshold is not None:
         return threshold
-    return LANE_THRESHOLD if task == "lane" else 0.5
+    return LANE_THRESHOLD if task == "lane" else ROAD_THRESHOLD
 
 
 def probabilities_to_prediction(probabilities, task, threshold=None):
@@ -121,7 +130,7 @@ def train_model(model, task, model_name, pretrained):
         Y_train,
         sample_weight=weight_train,
         validation_data=(X_val, Y_val, weight_val),
-        epochs=EPOCHS,
+        epochs=get_epochs(task, model_name, pretrained),
         batch_size=BATCH_SIZE,
         callbacks=callbacks,
     )
