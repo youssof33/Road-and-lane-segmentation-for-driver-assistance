@@ -128,6 +128,13 @@ python model/evaluate.py --checkpoint model/runs/lane_unet_finetune/best_model.k
 `--split` can be `val` (default), `train` or `all`. Reported metrics are pixel
 accuracy, IoU, mIoU, Dice, precision and recall on valid KITTI pixels.
 
+## Validation comparison images
+
+Each model folder under `model/runs/<task>/<model>/<mode>/` contains a
+`predict_images.py` script. Running it saves validation images as
+`images/<image>_comparison.png`, with the original image, ground-truth mask and
+predicted overlay placed side by side.
+
 ## Predict
 
 ```bash
