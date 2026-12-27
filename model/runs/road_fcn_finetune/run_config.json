@@ -1,9 +1,0 @@
-{
-  "model_name": "fcn",
-  "task": "road",
-  "pretrained": true,
-  "img_size": [
-    256,
-    768
-  ]
-}

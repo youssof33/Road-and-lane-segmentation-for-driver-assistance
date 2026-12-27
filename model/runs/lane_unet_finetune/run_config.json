@@ -1,9 +1,0 @@
-{
-  "model_name": "unet",
-  "task": "lane",
-  "pretrained": true,
-  "img_size": [
-    256,
-    768
-  ]
-}
