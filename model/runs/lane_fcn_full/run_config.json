@@ -1,0 +1,9 @@
+{
+  "model_name": "fcn",
+  "task": "lane",
+  "pretrained": false,
+  "img_size": [
+    256,
+    768
+  ]
+}
