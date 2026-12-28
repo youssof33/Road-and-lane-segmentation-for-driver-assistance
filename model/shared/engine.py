@@ -14,11 +14,10 @@ from .data import IMG_HEIGHT, IMG_WIDTH, load_data
 from .metrics import compute_metrics
 
 RUNS_DIR = Path(__file__).resolve().parents[1] / "runs"
-EPOCHS = 50
-LANE_FCN_FINETUNE_EPOCHS = 80
-BATCH_SIZE = 2
-LEARNING_RATE = 1e-4
-PATIENCE = 4
+EPOCHS = 100
+BATCH_SIZE = 4
+LEARNING_RATE = 2e-4
+PATIENCE = 8
 LANE_FG_WEIGHT = 5.0
 LANE_THRESHOLD = 0.8
 ROAD_THRESHOLD = 0.45
@@ -39,9 +38,7 @@ def make_sample_weights(Y, W, task):
 
 
 def get_epochs(task, model_name, pretrained):
-    """Use extra epochs for the lane FCN fine-tune run."""
-    if task == "lane" and model_name == "fcn" and pretrained:
-        return LANE_FCN_FINETUNE_EPOCHS
+    """Use the same epoch limit for every model."""
     return EPOCHS
 
 
@@ -77,6 +74,28 @@ def save_json(path, data):
         json.dump(data, f, indent=2)
 
 
+class ValidationMetricsCallback(tf.keras.callbacks.Callback):
+    """Compute validation IoU and Dice after every epoch."""
+
+    def __init__(self, x_val, y_val, w_val, task):
+        super().__init__()
+        self.x_val = x_val
+        self.y_val = y_val
+        self.w_val = w_val
+        self.task = task
+
+    def on_epoch_end(self, epoch, logs=None):
+        if logs is None:
+            logs = {}
+        probabilities = self.model.predict(
+            self.x_val, batch_size=BATCH_SIZE, verbose=0
+        )
+        predictions = probabilities_to_prediction(probabilities, self.task)
+        metrics = compute_metrics(self.y_val, predictions, self.w_val)
+        logs["val_iou"] = metrics["iou"]
+        logs["val_dice"] = metrics["dice"]
+
+
 def train_model(model, task, model_name, pretrained):
     """Train, evaluate and save one model."""
     set_seed()
@@ -110,16 +129,23 @@ def train_model(model, task, model_name, pretrained):
         metrics=["accuracy"],
     )
 
-    # 6. Save the best model, stop early and reduce LR when validation loss stalls.
+    # 6. Compute validation metrics, save the best model by Dice and stop early.
     callbacks = [
+        ValidationMetricsCallback(X_val, Y_val, W_val, task),
         tf.keras.callbacks.ModelCheckpoint(
-            str(out_dir / "best_model.keras"), monitor="val_loss", save_best_only=True
+            str(out_dir / "best_model.keras"),
+            monitor="val_dice",
+            mode="max",
+            save_best_only=True,
         ),
         tf.keras.callbacks.EarlyStopping(
-            monitor="val_loss", patience=PATIENCE, restore_best_weights=True
+            monitor="val_dice",
+            mode="max",
+            patience=PATIENCE,
+            restore_best_weights=True,
         ),
         tf.keras.callbacks.ReduceLROnPlateau(
-            monitor="val_loss", factor=0.5, patience=2
+            monitor="val_loss", factor=0.5, patience=3
         ),
         tf.keras.callbacks.CSVLogger(str(out_dir / "history.csv")),
     ]
@@ -135,7 +161,8 @@ def train_model(model, task, model_name, pretrained):
         callbacks=callbacks,
     )
 
-    # 8. Predict validation images and compute metrics.
+    # 8. Evaluate the best validation-Dice checkpoint.
+    model.load_weights(out_dir / "best_model.keras")
     probabilities = model.predict(X_val, batch_size=BATCH_SIZE, verbose=0)
     predictions = probabilities_to_prediction(probabilities, task)
     metrics = compute_metrics(Y_val, predictions, W_val)
@@ -145,7 +172,7 @@ def train_model(model, task, model_name, pretrained):
     save_json(
         out_dir / "best_metrics.json",
         {
-            "epoch": int(np.argmin(history.history["val_loss"])) + 1,
+            "epoch": int(np.argmax(history.history["val_dice"])) + 1,
             "task": task,
             "model": model_name,
             "pretrained": bool(pretrained),

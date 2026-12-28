@@ -98,14 +98,17 @@ python model/lane/unet/finetune.py
 
 Training settings live at the top of `shared/engine.py`:
 
-- epochs: 50 (lane FCN fine-tune: 80)
-- batch size: 2
-- optimizer: Adam, learning rate `1e-4`
+- epochs: 100 for all models
+- batch size: 4
+- optimizer: Adam, learning rate `2e-4`
 - loss: sparse categorical cross-entropy with valid-mask sample weights
   (lane foreground weight: 5)
 - prediction threshold: `0.8` for lane, `0.45` for road
-- early stopping: patience 4 on `val_loss`
-- `ReduceLROnPlateau`: factor 0.5, patience 2 on `val_loss`
+- validation metrics: IoU and Dice are computed every epoch on the validation
+  split using the task threshold
+- model selection: best checkpoint saved by validation Dice
+- early stopping: patience 8 on validation Dice
+- `ReduceLROnPlateau`: factor 0.5, patience 3 on `val_loss`
 
 ## Outputs
 
@@ -113,7 +116,7 @@ Each run writes to `model/runs/<task>_<model>_<full|finetune>/`:
 
 - `best_model.keras`
 - `last_model.keras`
-- `history.csv` - Keras loss/accuracy per epoch
+- `history.csv` - loss, accuracy, validation loss, validation IoU and validation Dice per epoch
 - `best_metrics.json` - final validation metrics
 - `split.json` - train/validation image names
 - `run_config.json` - task, model and image size for evaluation/prediction
