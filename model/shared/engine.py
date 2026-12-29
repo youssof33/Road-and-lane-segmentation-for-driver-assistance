@@ -13,7 +13,7 @@ from tensorflow.keras.applications.vgg16 import preprocess_input as vgg_preproce
 from .data import IMG_HEIGHT, IMG_WIDTH, load_data
 from .metrics import compute_metrics
 
-RUNS_DIR = Path(__file__).resolve().parents[1] / "runs"
+RUNS_DIR = Path(__file__).resolve().parents[2] / "results" / "runs"
 EPOCHS = 100
 BATCH_SIZE = 4
 LEARNING_RATE = 2e-4

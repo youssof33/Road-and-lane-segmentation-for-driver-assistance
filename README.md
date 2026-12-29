@@ -47,13 +47,13 @@ python model/lane/unet/full_model.py
 python model/lane/unet/finetune.py
 ```
 
-Saved models and logs go to `model/runs/<task>_<model>_<full|finetune>/`.
+Saved models and logs go to `results/runs/<task>_<model>_<full|finetune>/`.
 
 ## Evaluate
 
 ```bash
-python model/evaluate.py --checkpoint model/runs/road_unet_finetune/best_model.keras
-python model/evaluate.py --checkpoint model/runs/lane_unet_finetune/best_model.keras
+python model/evaluate.py --checkpoint results/runs/road_unet_finetune/best_model.keras
+python model/evaluate.py --checkpoint results/runs/lane_unet_finetune/best_model.keras
 ```
 
 ## Predict
@@ -61,11 +61,11 @@ python model/evaluate.py --checkpoint model/runs/lane_unet_finetune/best_model.k
 Single image:
 
 ```bash
-python model/predict.py --checkpoint model/runs/lane_unet_finetune/best_model.keras --input image.png --output model/predictions/lane_sample
+python model/predict.py --checkpoint results/runs/lane_unet_finetune/best_model.keras --input image.png --output model/predictions/lane_sample
 ```
 
 Folder or video:
 
 ```bash
-python model/predict.py --checkpoint model/runs/road_unet_finetune/best_model.keras --input my_clip.mp4 --output model/predictions/my_clip_overlay.mp4
+python model/predict.py --checkpoint results/runs/road_unet_finetune/best_model.keras --input my_clip.mp4 --output model/predictions/my_clip_overlay.mp4
 ```

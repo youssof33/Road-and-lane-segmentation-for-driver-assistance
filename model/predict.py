@@ -2,10 +2,10 @@
 
 Examples (run from the repository root):
 
-    python model/predict.py --checkpoint model/runs/road_fcn_finetune/best_model.keras \
+    python model/predict.py --checkpoint results/runs/road_fcn_finetune/best_model.keras \
         --input datasets/KITTI/data_road/testing/image_2 --output model/predictions/road
 
-    python model/predict.py --checkpoint model/runs/lane_unet_finetune/best_model.keras \
+    python model/predict.py --checkpoint results/runs/lane_unet_finetune/best_model.keras \
         --input my_dashcam_clip.mp4 --output model/predictions/clip_overlay.mp4
 """
 

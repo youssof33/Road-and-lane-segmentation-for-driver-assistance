@@ -2,7 +2,7 @@
 
 Example (run from the repository root):
 
-    python model/evaluate.py --checkpoint model/runs/road_fcn_full/best_model.keras
+    python model/evaluate.py --checkpoint results/runs/road_fcn_full/best_model.keras
 """
 
 import argparse
