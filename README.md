@@ -14,7 +14,7 @@ There are 8 models in total.
 ## Folders
 
 - `model/` - training, evaluation and prediction code.
-- `openCV/` - colour-based baseline.
+- `baselines/` - OpenCV lane baselines (colour threshold and Hough lines).
 - `datasets/` - local dataset files. See `DATASETS.md`.
 - `results/` - results from the tests in `results/results.md`.
 - `project/` - course documents.
@@ -62,10 +62,4 @@ Single image:
 
 ```bash
 python model/predict.py --checkpoint results/runs/lane_unet_finetune/best_model.keras --input image.png --output model/predictions/lane_sample
-```
-
-Folder or video:
-
-```bash
-python model/predict.py --checkpoint results/runs/road_unet_finetune/best_model.keras --input my_clip.mp4 --output model/predictions/my_clip_overlay.mp4
 ```
